@@ -10,10 +10,19 @@ const { Conversation } = require('~/db/models');
  */
 const searchConversation = async (conversationId) => {
   try {
-    return await Conversation.findOne({ conversationId }, 'conversationId user').lean();
+    return await Conversation.findOne({ conversationId }, 'conversationId user projectId').lean();
   } catch (error) {
     logger.error('[searchConversation] Error searching conversation', error);
     throw new Error('Error searching conversation');
+  }
+};
+
+const getConvoById = async (conversationId) => {
+  try {
+    return await Conversation.findOne({ conversationId }).lean();
+  } catch (error) {
+    logger.error('[getConvoById] Error getting conversation by id', error);
+    throw new Error('Error getting conversation by id');
   }
 };
 
@@ -76,6 +85,7 @@ const getConvoFiles = async (conversationId) => {
 };
 
 module.exports = {
+  getConvoById,
   getConvoFiles,
   searchConversation,
   deleteNullOrEmptyConversations,

@@ -29,6 +29,8 @@ export * from './middleware';
 export * from './memory';
 /* Agents */
 export * from './agents';
+/* Projects */
+export * from './projects';
 /* Prompts */
 export * from './prompts';
 /* Endpoints */

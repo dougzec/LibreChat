@@ -38,7 +38,7 @@ export default function Conversation({
   const activeConvos = useRecoilValue(store.allConversationsSelector);
   const isSmallScreen = useMediaQuery('(max-width: 768px)');
   const isShiftHeld = useShiftKey();
-  const { conversationId, title = '' } = conversation;
+  const { conversationId, title = '', projectId } = conversation;
 
   const [titleInput, setTitleInput] = useState(title || '');
   const [renaming, setRenaming] = useState(false);
@@ -172,6 +172,7 @@ export default function Conversation({
     renameHandler: handleRename,
     isActiveConvo,
     conversationId,
+    projectId,
     isPopoverActive,
     setIsPopoverActive: handlePopoverOpenChange,
     isShiftHeld: isActiveConvo ? isShiftHeld : false,
@@ -231,6 +232,7 @@ export default function Conversation({
           isActiveConvo={isActiveConvo}
           isPopoverActive={isPopoverActive}
           title={title}
+          projectId={projectId}
           onRename={handleRename}
           isSmallScreen={isSmallScreen}
           localize={localize}

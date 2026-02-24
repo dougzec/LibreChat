@@ -195,6 +195,54 @@ export interface MCPAuthValuesResponse {
   authValueFlags: Record<string, boolean>;
 }
 
+/* Shared Projects */
+export type SharedProject = {
+  _id: string;
+  name: string;
+  description?: string;
+  integration_id?: string;
+  owner: string;
+  promptGroupIds?: string[];
+  agentIds?: string[];
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type SharedProjectListParams = {
+  cursor?: string;
+  limit?: number;
+  sortBy?: 'name' | 'createdAt' | 'updatedAt';
+  sortDirection?: 'asc' | 'desc';
+};
+
+export type SharedProjectListResponse = {
+  projects: SharedProject[];
+  nextCursor: string | null;
+};
+
+export type CreateSharedProjectRequest = {
+  name: string;
+  description?: string;
+  integration_id?: string;
+};
+
+export type UpdateSharedProjectRequest = {
+  name?: string;
+  description?: string;
+  integration_id?: string;
+};
+
+export type AssignConversationToProjectRequest = {
+  conversationId: string;
+};
+
+export type ProjectConversationListParams = {
+  cursor?: string;
+  limit?: number;
+  sortBy?: 'title' | 'createdAt' | 'updatedAt';
+  sortDirection?: 'asc' | 'desc';
+};
+
 /* SharePoint Graph API Token */
 export type GraphTokenParams = {
   scopes: string;

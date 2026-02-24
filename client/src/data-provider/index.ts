@@ -5,6 +5,7 @@ export * from './Files';
 /* Memories */
 export * from './Memories';
 export * from './Messages';
+export * from './Projects';
 export * from './Misc';
 export * from './Tools';
 export * from './connection';

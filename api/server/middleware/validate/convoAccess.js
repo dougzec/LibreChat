@@ -1,5 +1,6 @@
 const { isEnabled } = require('@librechat/api');
-const { Constants, ViolationTypes, Time } = require('librechat-data-provider');
+const { Constants, ViolationTypes, Time, ResourceType, PermissionBits } = require('librechat-data-provider');
+const { checkPermission } = require('~/server/services/PermissionService');
 const { searchConversation } = require('~/models/Conversation');
 const denyRequest = require('~/server/middleware/denyRequest');
 const { logViolation, getLogStores } = require('~/cache');
@@ -58,6 +59,26 @@ const validateConvoAccess = async (req, res, next) => {
     }
 
     if (conversation.user !== userId) {
+      if (conversation.projectId) {
+        try {
+          const hasProjectAccess = await checkPermission({
+            userId,
+            role: req.user?.role,
+            resourceType: ResourceType.PROJECT,
+            resourceId: conversation.projectId,
+            requiredPermission: PermissionBits.VIEW,
+          });
+          if (hasProjectAccess) {
+            if (cache) {
+              await cache.set(key, 'authorized', Time.TEN_MINUTES);
+            }
+            return next();
+          }
+        } catch (_err) {
+          // Fall through to deny
+        }
+      }
+
       const errorMessage = {
         type,
         error: 'User not authorized for this conversation',

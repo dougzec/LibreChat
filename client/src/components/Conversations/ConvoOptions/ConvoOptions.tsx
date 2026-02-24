@@ -4,11 +4,12 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { QueryKeys } from 'librechat-data-provider';
 import { useQueryClient } from '@tanstack/react-query';
 import { DropdownPopup, Spinner, useToastContext } from '@librechat/client';
-import { Ellipsis, Share2, CopyPlus, Archive, Pen, Trash } from 'lucide-react';
+import { Ellipsis, Share2, CopyPlus, Archive, Pen, Trash, FolderMinus } from 'lucide-react';
 import type { MouseEvent } from 'react';
 import type { TMessage } from 'librechat-data-provider';
 import {
   useDuplicateConversationMutation,
+  useUnassignConversationMutation,
   useDeleteConversationMutation,
   useGetStartupConfig,
   useArchiveConvoMutation,
@@ -28,6 +29,7 @@ function ConvoOptions({
   isPopoverActive,
   setIsPopoverActive,
   isActiveConvo,
+  projectId,
   isShiftHeld = false,
 }: {
   conversationId: string | null;
@@ -37,6 +39,7 @@ function ConvoOptions({
   isPopoverActive: boolean;
   setIsPopoverActive: (open: boolean) => void;
   isActiveConvo: boolean;
+  projectId?: string | null;
   isShiftHeld?: boolean;
 }) {
   const localize = useLocalize();
@@ -104,8 +107,20 @@ function ConvoOptions({
     },
   });
 
+  const unassignConversation = useUnassignConversationMutation({
+    onSuccess: () => {
+      showToast({
+        message: localize('com_ui_removed'),
+        severity: NotificationSeverity.SUCCESS,
+        showIcon: true,
+      });
+      setIsPopoverActive(false);
+    },
+  });
+
   const isDuplicateLoading = duplicateConversation.isLoading;
   const isArchiveLoading = archiveConvoMutation.isLoading;
+  const isUnassignLoading = unassignConversation.isLoading;
   const isDeleteLoading = deleteMutation.isLoading;
 
   const shareHandler = useCallback(() => {
@@ -183,6 +198,13 @@ function ConvoOptions({
     });
   }, [conversationId, duplicateConversation]);
 
+  const handleUnassignFromProject = useCallback(() => {
+    if (!projectId || !conversationId) {
+      return;
+    }
+    unassignConversation.mutate({ projectId, conversationId });
+  }, [projectId, conversationId, unassignConversation]);
+
   const dropdownItems = useMemo(
     () => [
       {
@@ -212,6 +234,20 @@ function ConvoOptions({
           <CopyPlus className="icon-sm mr-2 text-text-primary" aria-hidden="true" />
         ),
       },
+      ...(projectId
+        ? [
+            {
+              label: localize('com_ui_remove_from_project'),
+              onClick: handleUnassignFromProject,
+              hideOnClick: false,
+              icon: isUnassignLoading ? (
+                <Spinner className="size-4" />
+              ) : (
+                <FolderMinus className="icon-sm mr-2 text-text-primary" aria-hidden="true" />
+              ),
+            },
+          ]
+        : []),
       {
         label: localize('com_ui_archive'),
         onClick: handleArchiveClick,
@@ -240,10 +276,13 @@ function ConvoOptions({
       startupConfig,
       renameHandler,
       deleteHandler,
+      projectId,
       isArchiveLoading,
+      isUnassignLoading,
       isDuplicateLoading,
       handleArchiveClick,
       handleDuplicateClick,
+      handleUnassignFromProject,
     ],
   );
 
@@ -350,6 +389,7 @@ export default memo(ConvoOptions, (prevProps, nextProps) => {
   return (
     prevProps.conversationId === nextProps.conversationId &&
     prevProps.title === nextProps.title &&
+    prevProps.projectId === nextProps.projectId &&
     prevProps.isPopoverActive === nextProps.isPopoverActive &&
     prevProps.isActiveConvo === nextProps.isActiveConvo &&
     prevProps.isShiftHeld === nextProps.isShiftHeld

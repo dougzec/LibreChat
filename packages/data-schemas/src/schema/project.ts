@@ -4,6 +4,9 @@ export interface IMongoProject extends Document {
   name: string;
   promptGroupIds: Types.ObjectId[];
   agentIds: string[];
+  owner?: string;
+  description?: string;
+  integration_id?: string;
   createdAt?: Date;
   updatedAt?: Date;
 }
@@ -24,6 +27,20 @@ const projectSchema = new Schema<IMongoProject>(
       type: [String],
       ref: 'Agent',
       default: [],
+    },
+    owner: {
+      type: String,
+      index: true,
+    },
+    description: {
+      type: String,
+      default: '',
+    },
+    integration_id: {
+      type: String,
+      index: true,
+      unique: true,
+      sparse: true,
     },
   },
   {

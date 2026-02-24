@@ -1,10 +1,12 @@
 import React from 'react';
+import { FolderKanban } from 'lucide-react';
 import { cn } from '~/utils';
 
 interface ConvoLinkProps {
   isActiveConvo: boolean;
   isPopoverActive: boolean;
   title: string | null;
+  projectId?: string | null;
   onRename: () => void;
   isSmallScreen: boolean;
   localize: (key: any, options?: any) => string;
@@ -15,6 +17,7 @@ const ConvoLink: React.FC<ConvoLinkProps> = ({
   isActiveConvo,
   isPopoverActive,
   title,
+  projectId,
   onRename,
   isSmallScreen,
   localize,
@@ -44,7 +47,15 @@ const ConvoLink: React.FC<ConvoLinkProps> = ({
         }}
         aria-label={title || localize('com_ui_untitled')}
       >
-        {title || localize('com_ui_untitled')}
+        <span className="flex items-center gap-1">
+          {projectId && (
+            <FolderKanban
+              className="h-3 w-3 flex-shrink-0 text-text-secondary"
+              aria-label={localize('com_ui_projects')}
+            />
+          )}
+          {title || localize('com_ui_untitled')}
+        </span>
       </div>
       <div
         className={cn(

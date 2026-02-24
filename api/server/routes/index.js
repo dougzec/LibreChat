@@ -7,6 +7,7 @@ const staticRoute = require('./static');
 const messages = require('./messages');
 const memories = require('./memories');
 const presets = require('./presets');
+const projects = require('./projects');
 const prompts = require('./prompts');
 const balance = require('./balance');
 const actions = require('./actions');
@@ -46,6 +47,7 @@ module.exports = {
   config,
   models,
   prompts,
+  projects,
   actions,
   presets,
   balance,

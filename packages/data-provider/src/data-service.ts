@@ -1075,6 +1075,56 @@ export function getDomainServerBaseUrl(): string {
   return `${endpoints.apiBaseUrl()}/api`;
 }
 
+/* Shared Projects */
+
+export function listProjects(
+  params?: q.SharedProjectListParams,
+): Promise<q.SharedProjectListResponse> {
+  return request.get(endpoints.projects(params));
+}
+
+export function getProject(projectId: string): Promise<q.SharedProject> {
+  return request.get(endpoints.projectById(projectId));
+}
+
+export function createProject(
+  data: q.CreateSharedProjectRequest,
+): Promise<q.SharedProject> {
+  return request.post(endpoints.projects(), data);
+}
+
+export function updateProject(
+  projectId: string,
+  data: q.UpdateSharedProjectRequest,
+): Promise<q.SharedProject> {
+  return request.patch(endpoints.projectById(projectId), data);
+}
+
+export function deleteProject(projectId: string): Promise<{ success: boolean }> {
+  return request.delete(endpoints.projectById(projectId));
+}
+
+export function listProjectConversations(
+  projectId: string,
+  params?: q.ProjectConversationListParams,
+): Promise<q.ConversationListResponse> {
+  return request.get(endpoints.projectConversations(projectId, params));
+}
+
+export function assignConversationToProject(
+  projectId: string,
+  data: q.AssignConversationToProjectRequest,
+): Promise<{ success: boolean }> {
+  return request.post(endpoints.projectConversations(projectId), data);
+}
+
+export function unassignConversationFromProject(
+  projectId: string,
+  conversationId: string,
+): Promise<{ success: boolean }> {
+  return request.delete(endpoints.projectConversation(projectId, conversationId));
+}
+
 /* Active Jobs */
 export interface ActiveJobsResponse {
   activeJobIds: string[];

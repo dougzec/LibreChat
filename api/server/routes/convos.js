@@ -3,14 +3,15 @@ const express = require('express');
 const { sleep } = require('@librechat/agents');
 const { isEnabled } = require('@librechat/api');
 const { logger } = require('@librechat/data-schemas');
-const { CacheKeys, EModelEndpoint } = require('librechat-data-provider');
+const { CacheKeys, EModelEndpoint, ResourceType, PermissionBits } = require('librechat-data-provider');
 const {
   createImportLimiters,
   validateConvoAccess,
   createForkLimiters,
   configMiddleware,
 } = require('~/server/middleware');
-const { getConvosByCursor, deleteConvos, getConvo, saveConvo } = require('~/models/Conversation');
+const { getConvosByCursor, deleteConvos, getConvo, getConvoById, saveConvo } = require('~/models/Conversation');
+const { checkPermission } = require('~/server/services/PermissionService');
 const { forkConversation, duplicateConversation } = require('~/server/utils/import/fork');
 const { storage, importFileFilter } = require('~/server/routes/files/multer');
 const { deleteAllSharedLinks, deleteConvoSharedLink } = require('~/models');
@@ -62,10 +63,28 @@ router.get('/:conversationId', async (req, res) => {
   const convo = await getConvo(req.user.id, conversationId);
 
   if (convo) {
-    res.status(200).json(convo);
-  } else {
-    res.status(404).end();
+    return res.status(200).json(convo);
   }
+
+  try {
+    const sharedConvo = await getConvoById(conversationId);
+    if (sharedConvo && sharedConvo.projectId) {
+      const hasAccess = await checkPermission({
+        userId: req.user.id,
+        role: req.user.role,
+        resourceType: ResourceType.PROJECT,
+        resourceId: sharedConvo.projectId,
+        requiredPermission: PermissionBits.VIEW,
+      });
+      if (hasAccess) {
+        return res.status(200).json(sharedConvo);
+      }
+    }
+  } catch (_err) {
+    // Fall through to 404
+  }
+
+  return res.status(404).end();
 });
 
 router.get('/gen_title/:conversationId', async (req, res) => {

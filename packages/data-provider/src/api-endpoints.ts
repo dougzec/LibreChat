@@ -409,6 +409,23 @@ export const getEffectivePermissions = (resourceType: ResourceType, resourceId: 
 export const getAllEffectivePermissions = (resourceType: ResourceType) =>
   `${BASE_URL}/api/permissions/${resourceType}/effective/all`;
 
+/* Shared Projects */
+const projectsRoot = `${BASE_URL}/api/projects`;
+
+export const projects = (params?: q.SharedProjectListParams) =>
+  `${projectsRoot}${params ? buildQuery(params) : ''}`;
+
+export const projectById = (projectId: string) =>
+  `${projectsRoot}/${encodeURIComponent(projectId)}`;
+
+export const projectConversations = (
+  projectId: string,
+  params?: q.ProjectConversationListParams,
+) => `${projectsRoot}/${encodeURIComponent(projectId)}/conversations${params ? buildQuery(params) : ''}`;
+
+export const projectConversation = (projectId: string, conversationId: string) =>
+  `${projectsRoot}/${encodeURIComponent(projectId)}/conversations/${encodeURIComponent(conversationId)}`;
+
 // SharePoint Graph API Token
 export const graphToken = (scopes: string) =>
   `${BASE_URL}/api/auth/graph-token?scopes=${encodeURIComponent(scopes)}`;

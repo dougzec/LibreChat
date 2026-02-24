@@ -1,0 +1,1 @@
+export { SharedProjectService } from './service';
